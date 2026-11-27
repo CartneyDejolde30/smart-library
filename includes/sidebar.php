@@ -49,24 +49,24 @@ if (is_file(BASE_PATH . '/notifications.php')) $items[] = ['Notifications', 'bi-
 $current = $_SERVER['SCRIPT_NAME'] ?? '';
 $isActive = function (string $path) use ($current): bool {
   $u = url($path);
-  return $current === $u || (basename($path) === 'index.php' && str_starts_with($current, dirname($u) . '/'));
+  if ($current === $u) return true;
+  if (basename($path) === 'index.php') return str_starts_with($current, dirname($u) . '/');
+  return dirname($u) === dirname($current) && str_starts_with(basename($current, '.php'), basename($path, '.php') . '-');   // e.g. inventory-session => Inventory
 };
+$activeIcon = 'bi-grid-fill';
+foreach ($items as [$l, $i, $pth]) { if ($isActive($pth)) { $activeIcon = $i; break; } }
 ?>
 <aside class="offcanvas-lg offcanvas-start sl-sidebar" tabindex="-1" id="sidebar" aria-label="Main navigation">
-  <div class="offcanvas-header d-lg-none">
-    <span class="fw-semibold text-white"><i class="bi bi-qr-code-scan me-2"></i><?= e(APP_NAME) ?></span>
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
-  </div>
   <div class="offcanvas-body flex-column p-0">
+    <div class="sl-rail-logo d-lg-none"><img src="<?= e(school_logo_url()) ?>" alt="School seal"></div>
     <div class="sl-brand d-none d-lg-flex"><i class="bi bi-qr-code-scan me-2"></i><?= e(APP_NAME) ?></div>
-    <nav class="nav flex-column px-2 py-2 flex-grow-1">
+    <nav class="nav flex-column flex-grow-1 px-lg-2 py-lg-2">
       <?php foreach ($items as [$label, $icon, $path]): ?>
-        <a class="nav-link sl-link <?= $isActive($path) ? 'active' : '' ?>" href="<?= e(url($path)) ?>">
-          <i class="bi <?= e($icon) ?> me-2"></i><?= e($label) ?></a>
+        <a class="nav-link sl-link <?= $isActive($path) ? 'active' : '' ?>" href="<?= e(url($path)) ?>"><i class="bi <?= e($icon) ?>"></i><span><?= e($label) ?></span></a>
       <?php endforeach; ?>
     </nav>
-    <div class="p-2 border-top border-secondary-subtle">
-      <a class="nav-link sl-link" href="<?= e(url('logout.php')) ?>"><i class="bi bi-box-arrow-right me-2"></i>Log out</a>
+    <div class="sl-logout">
+      <a class="nav-link sl-link" href="<?= e(url('logout.php')) ?>"><i class="bi bi-box-arrow-right"></i><span>Log out</span></a>
     </div>
   </div>
 </aside>
